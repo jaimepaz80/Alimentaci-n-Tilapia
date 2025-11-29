@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora Biofloc Tilapia</title>
+    <style>
+        :root {
+            --primary-color: #0277bd; /* Azul agua profundo */
+            --accent-color: #4caf50; /* Verde Biofloc */
+            --bg-color: #f4f7f6;
+            --card-bg: #ffffff;
+            --text-color: #333;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            background-color: var(--card-bg);
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 500px;
+            padding: 30px;
+        }
+
+        h2 {
+            text-align: center;
+            color: var(--primary-color);
+            margin-bottom: 25px;
+            border-bottom: 2px solid var(--accent-color);
+            padding-bottom: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            font-size: 0.9em;
+        }
+
+        input[type="number"] {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 16px;
+            box-sizing: border-box; /* Asegura que el padding no rompa el ancho */
+            transition: border-color 0.3s;
+        }
+
+        input[type="number"]:focus {
+            border-color: var(--primary-color);
+            outline: none;
+        }
+
+        .btn-calc {
+            width: 100%;
+            padding: 15px;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 10px;
+            transition: background-color 0.3s;
+        }
+
+        .btn-calc:hover {
+            background-color: #01579b;
+        }
+
+        #resultado {
+            margin-top: 25px;
+            padding: 20px;
+            background-color: #e8f5e9;
+            border-left: 5px solid var(--accent-color);
+            border-radius: 4px;
+            display: none; /* Oculto por defecto */
+        }
+
+        .result-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            font-size: 1.1em;
+        }
+
+        .result-item.total {
+            font-weight: bold;
+            color: var(--primary-color);
+            font-size: 1.3em;
+            border-top: 1px solid #ccc;
+            padding-top: 10px;
+        }
+
+        .warning {
+            color: #d32f2f;
+            font-size: 0.9em;
+            margin-top: 10px;
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>🐟 Alimentación Biofloc</h2>
+    
+    <div class="form-group">
+        <label for="numTilapias">Cantidad de Tilapias:</label>
+        <input type="number" id="numTilapias" placeholder="Ej: 2000" min="1">
+    </div>
+
+    <div class="form-group">
+        <label for="pesoPromedio">Peso Promedio (g): (1.00 - 500.00)</label>
+        <input type="number" id="pesoPromedio" placeholder="Ej: 45.50" min="1" max="500" step="0.01">
+    </div>
+
+    <div class="form-group">
+        <label for="temperatura">Temperatura del Agua (°C):</label>
+        <input type="number" id="temperatura" placeholder="Ej: 28" step="0.1">
+    </div>
+
+    <div class="form-group">
+        <label for="frecuencia">Veces al día (Frecuencia):</label>
+        <input type="number" id="frecuencia" placeholder="Ej: 4" min="1">
+    </div>
+
+    <button class="btn-calc" onclick="calcularAlimento()">Calcular Ración</button>
+
+    <div id="resultado">
+        <div class="result-item">
+            <span>Biomasa Total:</span>
+            <span id="resBiomasa">0 kg</span>
+        </div>
+        <div class="result-item">
+            <span>Tasa de Alimentación:</span>
+            <span id="resTasa">0%</span>
+        </div>
+        <div class="result-item">
+            <span>Corrección Temp:</span>
+            <span id="resFactorTemp">100%</span>
+        </div>
+        <div class="result-item total">
+            <span>Total Alimento/Día:</span>
+            <span id="resTotalDia">0 kg</span>
+        </div>
+        <div class="result-item">
+            <span>Por Dosis:</span>
+            <span id="resDosis">0 kg</span>
+        </div>
+        <div id="avisoTemp" class="warning"></div>
+    </div>
+</div>
+
+<script>
+    function calcularAlimento() {
+        // 1. Obtener valores
+        const numTilapias = parseFloat(document.getElementById('numTilapias').value);
+        const pesoPromedio = parseFloat(document.getElementById('pesoPromedio').value);
+        const temperatura = parseFloat(document.getElementById('temperatura').value);
+        const frecuencia = parseInt(document.getElementById('frecuencia').value);
+
+        // Validación básica
+        if (!numTilapias || !pesoPromedio || !temperatura || !frecuencia) {
+            alert("Por favor, rellene todos los campos.");
+            return;
+        }
+
+        // 2. Lógica Científica: Tasa de Alimentación según Peso (Biofloc standard)
+        let tasaAlimentacion = 0; // Porcentaje
+        
+        if (pesoPromedio <= 5) {
+            tasaAlimentacion = 12.0; // Alevines
+        } else if (pesoPromedio <= 20) {
+            tasaAlimentacion = 7.0;
+        } else if (pesoPromedio <= 50) {
+            tasaAlimentacion = 4.5;
+        } else if (pesoPromedio <= 150) {
+            tasaAlimentacion = 3.5;
+        } else if (pesoPromedio <= 300) {
+            tasaAlimentacion = 2.8;
+        } else {
+            tasaAlimentacion = 1.8; // 300g a 500g
+        }
+
+        // 3. Lógica Científica: Corrección por Temperatura
+        let factorTemperatura = 1.0;
+        let mensajeTemp = "";
+
+        if (temperatura < 20) {
+            factorTemperatura = 0.2; // Reducción drástica
+            mensajeTemp = "⚠️ Temp. baja: Metabolismo mínimo. Alimentar con precaución.";
+        } else if (temperatura < 24) {
+            factorTemperatura = 0.7;
+            mensajeTemp = "⚠️ Temp. sub-óptima: Ración reducida al 70%.";
+        } else if (temperatura >= 24 && temperatura <= 30) {
+            factorTemperatura = 1.0; // Óptimo
+        } else if (temperatura > 30 && temperatura <= 34) {
+            factorTemperatura = 0.8;
+            mensajeTemp = "⚠️ Temp. alta: Ración reducida al 80% (Riesgo O2).";
+        } else {
+            factorTemperatura = 0;
+            mensajeTemp = "⛔ PELIGRO: Temp. crítica. Suspender alimentación.";
+        }
+
+        // 4. Cálculos Matemáticos
+        // Biomasa en gramos -> convertir a kg
+        let biomasaTotalKg = (numTilapias * pesoPromedio) / 1000;
+        
+        // Alimento diario = Biomasa * (Tasa/100) * FactorTemp
+        let alimentoDiarioKg = biomasaTotalKg * (tasaAlimentacion / 100) * factorTemperatura;
+        
+        // Alimento por dosis
+        let alimentoPorDosis = alimentoDiarioKg / frecuencia;
+
+        // 5. Mostrar Resultados (Formateo)
+        document.getElementById('resBiomasa').innerText = biomasaTotalKg.toFixed(2) + " kg";
+        document.getElementById('resTasa').innerText = tasaAlimentacion.toFixed(1) + "%";
+        document.getElementById('resFactorTemp').innerText = (factorTemperatura * 100).toFixed(0) + "%";
+        
+        // Formato para alimento: si es < 1kg mostrar en gramos es más útil, pero el usuario pidió formato general.
+        // Lo dejaré en Kg con 3 decimales para precisión en gramos.
+        document.getElementById('resTotalDia').innerText = alimentoDiarioKg.toFixed(3) + " kg";
+        document.getElementById('resDosis').innerText = alimentoPorDosis.toFixed(3) + " kg";
+        
+        const avisoDiv = document.getElementById('avisoTemp');
+        avisoDiv.innerText = mensajeTemp;
+        
+        // Mostrar caja
+        document.getElementById('resultado').style.display = 'block';
+    }
+</script>
+
+</body>
+</html>
